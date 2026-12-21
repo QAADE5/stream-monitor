@@ -1,7 +1,7 @@
 """
-Preload step for the bikezelo pipeline monitor.
+Preload step for the stream monitor.
 
-Batch-loads a seed file of historical TechMart orders before the live feed starts,
+Batch-loads a seed file of historical orders before the live feed starts,
 so the dashboard opens with data already in it - a small "backfill, then stream"
 pattern, the way real pipelines seed history in bulk and switch to streaming after.
 

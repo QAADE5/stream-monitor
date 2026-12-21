@@ -1,15 +1,13 @@
-# bikezelo ~ TechMart Pipeline Monitor
+# Stream Monitor ~ live orders
 
 ![Version](https://img.shields.io/badge/version-1.4.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Teaching](https://img.shields.io/badge/module-DE5M6-blue)
 ![Python Version](https://img.shields.io/badge/python-3.9--3.12-blue.svg)
 
-![Open Issues](https://img.shields.io/github/issues/ingwaneorg/bikezelo)
-![Open PRs](https://img.shields.io/github/issues-pr/ingwaneorg/bikezelo)
-![Last Commit](https://img.shields.io/github/last-commit/ingwaneorg/bikezelo)
+A lightweight dashboard that monitors a live stream of orders. It preloads historical data, simulates the live stream, validates each incoming record against data quality rules, and forecasts from the stream.
 
-A lightweight pipeline monitoring dashboard that preloads historical data, simulates a live data feed, validates incoming records against quality rules, and forecasts pipeline behaviour.
+It was built for DE5 Module 6, skill **S18**: "Develop simple forecasts and monitoring tools to anticipate or respond immediately to outages and incidents."
 
 ---
 
@@ -18,8 +16,8 @@ A lightweight pipeline monitoring dashboard that preloads historical data, simul
 ### Step 1: Clone the repo
 
 ```bash
-git clone https://github.com/ingwaneorg/bikezelo.git
-cd bikezelo
+git clone https://github.com/QAADE5/stream-monitor.git
+cd stream-monitor
 ```
 
 ### Step 2: Install dependencies:
@@ -66,7 +64,7 @@ Then open a browser and go to: [http://localhost:5000](http://localhost:5000)
 
 ## What it does
 
-`simulate.py` writes a new TechMart order record to the database every 2 seconds. Most rows are valid, but roughly 1 in 8 is intentionally bad - missing values, invalid amounts, bad status codes, or malformed timestamps.
+`simulate.py` writes a new order record to the database every 2 seconds. Most rows are valid, but roughly 1 in 8 is intentionally bad - missing values, invalid amounts, bad status codes, or malformed timestamps.
 
 Occasionally an **incident spike** fires: a burst of 4-8 consecutive bad rows, printed to the terminal so you can watch the dashboard react in real time.
 
@@ -117,7 +115,7 @@ Preload is a run-once buffer. Those seed rows carry the lowest row IDs, so once 
 
 ## Adding rules
 
-Open `rules.py`. It has numbered steps - uncomment the examples or add your own. Save the file and the next validation sweep picks up the changes automatically, no restart needed.
+Open `rules.py`. It has one example rule already switched on and numbered steps for you to write the rest. Save the file and the next validation sweep picks up the changes automatically, no restart needed.
 
 **FAIL rules** - rows that break these turn red:
 ```python
@@ -132,9 +130,10 @@ def get_failures(suite):
 ```python
 def get_warnings(suite):
     suite.add_expectation(
-        gx.expectations.ExpectColumnValuesToMatchRegex(
+        gx.expectations.ExpectColumnValueLengthsToBeBetween(
             column="timestamp",
-            regex=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$"
+            min_value=19,
+            max_value=19
         )
     )
     return suite
@@ -151,7 +150,7 @@ def get_warnings(suite):
 | `ExpectColumnValueLengthsToBeBetween`| string length within a min/max range|
 | `ExpectColumnValuesToBeUnique`       | no duplicate values in the column   |
 
-The seed data in `data/seed_orders.json` includes a few deliberately bad orders - a null customer, a bad status, an over-range amount, a malformed timestamp - so as you uncomment each rule you can watch it catch exactly the seed rows it should.
+The seed data in `data/seed_orders.json` includes a few deliberately bad orders - a null customer, a bad status, an over-range amount, a malformed timestamp - so as you write each rule you can watch it catch exactly the seed rows it should.
 
 ---
 
@@ -172,7 +171,7 @@ This cycles through 25 hand-crafted rows covering nulls, boundary values, bad st
 To run the project's unit tests:
 
 ```bash
-venv/bin/pytest tests/
+python -m pytest tests/
 ```
 
 These test the Flask endpoints and forecast logic in `app.py`. They finish in a few seconds and do not require the simulator or app to be running.
@@ -182,12 +181,13 @@ These test the Flask endpoints and forecast logic in `app.py`. They finish in a 
 ## Project structure
 
 ```
-bikezelo/
+stream-monitor/
 ├── app.py                # Flask app - serves the dashboard and runs validation
 ├── rules.py              # Great Expectations rules - edit this
 ├── simulate.py           # Writes a live stream of orders to the database
 ├── preload.py            # One-time batch load of seed data (raw -> curated)
 ├── setup_db.py           # One-time database setup
+├── qapha_ping.py         # Lets the trainer see how far you've got
 ├── requirements.txt
 ├── data/
 │   ├── orders.db         # SQLite database (created by setup_db.py)

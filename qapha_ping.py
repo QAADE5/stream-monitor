@@ -5,7 +5,7 @@ VMs have run setup, started the app, and breached the SLA.
 The VM is identified by its hostname. LOD VMs all share the same hostname, so
 those get a random suffix, kept in data/ so it survives setup_db.py resets.
 
-Only course VMs ping - this repo is public, so anyone running it elsewhere
+Only course VMs ping - this repo is public during deliveries, so anyone running it elsewhere
 (including the author's own machine) shouldn't send their details anywhere.
 """
 import os

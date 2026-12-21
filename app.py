@@ -1,5 +1,5 @@
 """
-Flask dashboard for the bikezelo pipeline monitor.
+Flask dashboard for the stream monitor.
 
 Serves two JSON endpoints polled by the browser:
   /data/rows     — returns new rows since last poll (every 3 s); rows arrive unvalidated (white)
