@@ -1,7 +1,7 @@
 """
 Live order simulator for the stream monitor.
 
-Writes one row every 2 seconds to data/orders.db. Roughly 1 in 8 rows is intentionally bad
+Writes one row every 2 seconds to data/orders.db. Roughly 1 in 20 rows is intentionally bad
 (null customer, negative amount, invalid status, or malformed timestamp). An occasional incident
 spike fires a burst of 4-8 consecutive bad rows to simulate a real outage.
 
@@ -19,6 +19,7 @@ DB_PATH = os.path.join(BASE_DIR, "data", "orders.db")
 STATUSES = ["NEW", "PAID", "SHIPPED", "REFUNDED"]
 BAD_STATUSES = ["PENDING", "CANCELLED", "UNKNOWN"]
 INTERVAL = 2          # seconds between rows
+BAD_ROW_CHANCE = 0.05 # probability of a bad row outside a spike
 SPIKE_CHANCE = 0.02   # probability of an incident spike starting each cycle
 SPIKE_LENGTH = (4, 8) # min/max bad rows in a spike
 
@@ -102,8 +103,8 @@ def simulate():
                 row = make_bad_row()
                 label = "BAD"
                 spike_remaining -= 1
-            elif random.random() < 0.125:
-                # Roughly 1 in 8 rows is bad outside of a spike
+            elif random.random() < BAD_ROW_CHANCE:
+                # Roughly 1 in 20 rows is bad outside of a spike
                 row = make_bad_row()
                 label = "BAD"
             else:

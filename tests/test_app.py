@@ -45,6 +45,14 @@ class TestCalculateForecast:
         result = calculate_forecast(df)
         assert result == {"rows_per_min": 0, "forecast_per_hour": 0}
 
+    def test_old_rows_do_not_drag_the_rate_down(self):
+        # Preloaded orders hours earlier, then a live row every 2 seconds
+        old = pd.date_range("2026-01-01T06:00:00", periods=40, freq="5min")
+        live = pd.date_range("2026-01-01T12:00:00", periods=60, freq="2s")
+        stamps = old.append(live).strftime("%Y-%m-%dT%H:%M:%S")
+        result = calculate_forecast(pd.DataFrame({"row_id": range(1, 101), "timestamp": stamps}))
+        assert 29 <= result["rows_per_min"] <= 31
+
 
 class TestGetRowsNaNSerialization:
     def setup_method(self):

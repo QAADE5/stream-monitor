@@ -64,7 +64,7 @@ Then open a browser and go to: [http://localhost:5000](http://localhost:5000)
 
 ## What it does
 
-`simulate.py` writes a new order record to the database every 2 seconds. Most rows are valid, but roughly 1 in 8 is intentionally bad - missing values, invalid amounts, bad status codes, or malformed timestamps.
+`simulate.py` writes a new order record to the database every 2 seconds. Most rows are valid, but roughly 1 in 20 is intentionally bad - missing values, invalid amounts, bad status codes, or malformed timestamps.
 
 Occasionally an **incident spike** fires: a burst of 4-8 consecutive bad rows, printed to the terminal so you can watch the dashboard react in real time.
 
@@ -72,7 +72,7 @@ The dashboard has two panels:
 
 **Live feed** - rows appear as they arrive. Each row starts white (unvalidated), then turns green (passed), amber (warning), or red (failed) when the next validation sweep runs.
 
-**Pipeline stats** - total rows, passed, warnings, errors, error rate, and a forecast of rows and errors per hour based on the current arrival rate.
+**Pipeline stats** - total rows, passed, warnings, errors, error rate, and a forecast of rows and errors per hour based on the arrival rate over the last 5 minutes.
 
 Validation runs every 10 seconds against the whole dataset using Great Expectations rules defined in `rules.py`. If `rules.py` contains an error, the dashboard will show a message rather than silently passing all rows.
 

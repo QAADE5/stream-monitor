@@ -35,7 +35,9 @@ DB_PATH = os.path.join(BASE_DIR, "data", "orders.db")
 TICKER_ROWS = 50
 
 VM_NAME = vm_name()  # shown in the header so a learner can tell the tutor which qapha row is theirs
-SLA_ERROR_RATE_THRESHOLD = 12.0  # percent; must match SLA_TARGET in templates/index.html
+SLA_ERROR_RATE_THRESHOLD = 12.0  # percent; error rate above this is a breach (the dashboard reads it from here)
+
+FORECAST_WINDOW_MINUTES = 5  # forecast from recent rows only, so old preloaded orders don't drag the rate down
 
 _sla_breached = False  # tracks last known state so we only ping on OK -> breach
 
@@ -206,8 +208,10 @@ def calculate_forecast(df):
         if len(df_valid) < 2:
             return {"rows_per_min": 0, "forecast_per_hour": 0}
 
-        earliest = df_valid["timestamp"].min()
         latest = df_valid["timestamp"].max()
+        window_start = latest - pd.Timedelta(minutes=FORECAST_WINDOW_MINUTES)
+        df_valid = df_valid[df_valid["timestamp"] >= window_start]
+        earliest = df_valid["timestamp"].min()
         elapsed_minutes = (latest - earliest).total_seconds() / 60
 
         if elapsed_minutes < 0.1:
